@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="light only">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Placas">
+<title>Central de Placas</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icone.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&family=Figtree:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<div class="top">
+  <div class="wrap">
+    <div class="brand"><img src="logo.png" alt="Infinity Imobiliária &amp; Construtora"><span class="sep"></span><h1>Placas<small>NA RUA</small></h1></div>
+    <button class="btn-new" id="novaAqui">＋ Placa aqui</button>
+  </div>
+  <div class="wrap tabs" role="tablist">
+    <button class="tab" data-tab="mapa" aria-selected="true">🗺️ Mapa</button>
+    <button class="tab" data-tab="ronda" aria-selected="false">🚗 Ronda <span class="count" id="nPend">0</span></button>
+    <button class="tab" data-tab="placas" aria-selected="false">📋 Placas <span class="count" id="nTotal">0</span></button>
+    <button class="tab" data-tab="dados" aria-selected="false">📥 Importar e backup</button>
+  </div>
+</div>
+
+<main class="wrap">
+  <div class="kpis" id="kpis"></div>
+
+  <section id="vMapa" class="mapbox">
+    <div class="achar">
+      <input id="achar" type="search" autocomplete="off" placeholder="Digite um endereço, código ou placa" aria-label="Buscar endereço ou placa">
+      <ul id="sugestoes" hidden></ul>
+    </div>
+    <div id="mapa"></div>
+    <div class="mapfab">
+      <button class="btn" id="satelite" aria-pressed="false">🛰️ Satélite</button>
+      <button class="btn" id="seguir" aria-pressed="false">📍 Me seguir</button>
+      <button class="btn" id="marcarNoMapa" aria-pressed="false">＋ Tocar no mapa</button>
+    </div>
+    <div class="alvo" id="alvo" hidden></div>
+  </section>
+
+  <section id="vRonda" class="stack" hidden></section>
+  <section id="vPlacas" class="stack" hidden></section>
+  <section id="vDados" class="stack" hidden></section>
+</main>
+
+<div class="veu" id="veu" hidden></div>
+<aside class="drawer" id="ficha" hidden></aside>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/jszip@3.10.1/dist/jszip.min.js"></script>
+<script src="emo.js"></script>
+<script src="rota.js"></script>
+<script src="sinc.js"></script>
+<script src="app.js"></script>
+<script src="busca.js"></script>
+</body>
+</html>
