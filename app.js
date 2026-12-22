@@ -152,7 +152,7 @@ $('#seguir').onclick = () => seguir(!seguindo);
 mapa.on('dragstart', () => seguir(false));
 
 /* ---------- ronda ---------- */
-const ronda = { ativa: false, fila: [], puladas: new Set(), pedido: 0 };
+const ronda = { ativa: false, fila: [], puladas: new Set(), pedido: 0, inicio: '' }; // inicio: id da placa por onde começar (vazio = a mais próxima de você)
 let trava = null;
 async function manterTelaLigada(v) {
   try {
@@ -162,11 +162,17 @@ async function manterTelaLigada(v) {
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && ronda.ativa) manterTelaLigada(true); });
 
+// Com placa inicial escolhida, ela vem primeiro e o resto é ordenado a partir dela; senão, a partir de onde você está.
+function ordemRonda(lista) {
+  const ini = lista.find(p => p.id === ronda.inicio);
+  if (!ini) { ronda.inicio = ''; return Rota.ordenar(eu, lista); }
+  return [ini, ...Rota.ordenar(ini, lista.filter(p => p !== ini))];
+}
 const paraVisitar = () => vivas().filter(p => comLocal(p) && sit(p) === 'pendente' && !ronda.puladas.has(p.id));
 
 function recalcular() {
   if (ronda.ativa) {
-    ronda.fila = Rota.ordenar(eu, paraVisitar());
+    ronda.fila = ordemRonda(paraVisitar());
     if (!ronda.fila.length) { const n = ronda.puladas.size; encerrar(); toast(n ? `Fim da ronda. ${n} ${n === 1 ? 'placa pulada continua pendente' : 'placas puladas continuam pendentes'}.` : 'Ronda concluída! 🎉'); return; }
   }
   tudo();
@@ -252,7 +258,7 @@ function fechar() { $('#ficha').hidden = $('#veu').hidden = true; rascunho = nul
 $('#veu').onclick = fechar;
 
 function abrirFicha(id, ponto) {
-  const p = id ? placas.find(x => x.id === id) : { nome: ponto.nome || '', codigo: '', tipo: 'Venda', obs: '', foto: '', lat: ponto.lat, lng: ponto.lng, conferencias: [] };
+  const p = id ? placas.find(x => x.id === id) : { nome: '', endereco: ponto.endereco || '', codigo: '', tipo: 'Venda', obs: '', foto: '', lat: ponto.lat, lng: ponto.lng, conferencias: [] };
   if (!p) return;
   rascunho = { id, lat: p.lat, lng: p.lng, foto: p.foto };
   const nums = Sinc.numerosDe(p).join(', ');
@@ -354,14 +360,15 @@ function modoMarcar(v) {
 }
 $('#marcarNoMapa').onclick = () => modoMarcar(!marcando);
 mapa.on('click', e => { if (marcando) { modoMarcar(false); abrirFicha(null, e.latlng); } });
-$('#novaAqui').onclick = () => {
+$('#novaPlaca').onclick = () => abrirNova();
+function novaOndeEstou() {
   if (!navigator.geolocation) return toast('Este aparelho não informa a localização.');
   toast('Pegando sua localização…');
   navigator.geolocation.getCurrentPosition(
     pos => { $('#toast').hidden = true; abrirFicha(null, { lat: pos.coords.latitude, lng: pos.coords.longitude }); },
     () => { irPara('mapa'); modoMarcar(true); toast('Sem localização. Toque no mapa onde está a placa.'); },
     { enableHighAccuracy: true, timeout: 15000 });
-};
+}
 
 /* ---------- telas ---------- */
 let aba = 'mapa', busca = '', filtro = '';
@@ -382,11 +389,13 @@ const linhaPlaca = (p, num) => {
 };
 
 function renderRonda() {
-  const fila = ronda.ativa ? ronda.fila : Rota.ordenar(eu, paraVisitar());
+  const fila = ronda.ativa ? ronda.fila : ordemRonda(paraVisitar());
+  const opcoes = paraVisitar().sort((a, b) => a.nome.localeCompare(b.nome, 'pt', { numeric: true }));
   const prox = Rota.inicioCiclo(new Date());
   const fim = prox.getDate() === 1 ? new Date(prox.getFullYear(), prox.getMonth(), 15) : new Date(prox.getFullYear(), prox.getMonth() + 1, 0);
   $('#vRonda').innerHTML = `<div class="panel"><h2>${fila.length ? `${fila.length} ${fila.length === 1 ? 'placa falta' : 'placas faltam'} nesta quinzena` : 'Quinzena em dia'}</h2>
-    <p class="muted">Ronda de ${dataBR(prox)} a ${dataBR(fim)}. A ordem começa pela mais próxima de você e muda conforme você anda.</p>
+    <p class="muted">Ronda de ${dataBR(prox)} a ${dataBR(fim)}. ${ronda.inicio ? 'A rota começa pela placa escolhida e segue sempre pela mais próxima dali.' : 'A ordem começa pela mais próxima de você e muda conforme você anda.'}</p>
+    <label class="f">Começar por<select id="rInicio"><option value="">A mais próxima de mim</option>${opcoes.map(p => `<option value="${esc(p.id)}"${p.id === ronda.inicio ? ' selected' : ''}>${esc(p.nome)}${p.endereco ? ' · ' + esc(p.endereco) : ''}</option>`).join('')}</select></label>
     <div class="acts"><button class="btn primary" data-acao="iniciar">🚗 ${ronda.ativa ? 'Recomeçar' : 'Iniciar'} ronda</button>${ronda.ativa ? '<button class="btn" data-acao="fim">Encerrar</button>' : ''}</div></div>
     ${fila.map((p, i) => linhaPlaca(p, i + 1)).join('')}`;
 }
@@ -419,6 +428,11 @@ function tudo() {
   if (aba === 'placas') renderPlacas();
   emo();
 }
+$('#vRonda').onchange = e => {
+  if (e.target.id !== 'rInicio') return;
+  ronda.inicio = e.target.value;
+  if (ronda.ativa) recalcular(); else tudo();
+};
 $('#vRonda').onclick = e => {
   const a = e.target.closest('[data-acao]');
   if (a) return a.dataset.acao === 'iniciar' ? iniciar() : encerrar();

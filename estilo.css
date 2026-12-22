@@ -85,3 +85,9 @@ img.emo{width:1.2em;height:1.2em;vertical-align:-.22em;display:inline-block;marg
 #sugestoes small,#sugestoes .aviso{display:block;color:var(--muted);font-size:.78rem}
 #sugestoes .aviso{padding:8px 10px}
 .mapfab{top:62px}
+#nSug{position:absolute;left:0;right:0;top:calc(100% + 4px);margin:0;padding:4px;list-style:none;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);max-height:50dvh;overflow-y:auto}
+#nSug button{display:block;width:100%;text-align:left;background:none;border:0;border-radius:10px;padding:9px 10px;cursor:pointer}
+#nSug button:hover,#nSug button:focus{background:var(--brand-soft)}
+#nSug small{display:block;color:var(--muted);font-size:.78rem}
+#nSug .aviso{padding:8px 10px;color:var(--muted);font-size:.78rem}
+.drawer .achar{margin-bottom:0;z-index:1}

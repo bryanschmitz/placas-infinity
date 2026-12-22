@@ -1,5 +1,5 @@
 // Abre o app mesmo sem sinal na rua: rede primeiro, cópia guardada se falhar.
-const CACHE = 'placas-v4';
+const CACHE = 'placas-v5';
 const BASE = ['./', 'index.html', 'estilo.css', 'app.js', 'rota.js', 'sinc.js', 'busca.js', 'emo.js', 'logo.png', 'icone.png', 'manifest.webmanifest',
   'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css', 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js', 'https://unpkg.com/jszip@3.10.1/dist/jszip.min.js'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(BASE)).then(() => self.skipWaiting())));
